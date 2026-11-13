@@ -3,94 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <title>Cracker Games BR - Carregando</title>
-<link rel="stylesheet" href="css/style.css?v=1793853187">
+<link rel="stylesheet" href="css/style.css?v=1794542757">
 </head>
 <body>
 
 	<div id="bg-layers"></div>
 	<div class="bg-dim"></div>
-	<div class="bg-tint"></div>
-	<div class="bg-overlay"></div>
 
-	<div class="corner-deco corner-deco--tl"></div>
-	<div class="corner-deco corner-deco--tr"></div>
+	<img id="brand-logo" class="brand-logo" src="" alt="Cracker Games BR" hidden>
 
-	<div class="screen">
+	<footer class="footer">
+		<div id="status-text" class="status-text">Conectando...</div>
 
-		<header class="topbar">
-<div class="server-info">
-<span id="server-name">Cracker Games BR</span>
-<span id="map-name"></span>
-<div class="brand">
-<div class="brand-text">
-<span class="brand-mark">CRACKER<span>GAMES</span>BR</span>
-<span id="brand-credit" class="brand-credit" hidden></span>
-</div>
-<img id="brand-logo" class="brand-logo pixel-frame" src="" alt="Cracker Games BR" hidden>
-</div>
-</div>
-</header>
-
-		<div class="panels">
-			<section id="panel-curiosidades" class="panel-card pixel-frame">
-				<h3>Você sabia?</h3>
-				<p id="curiosity-text" class="curiosity fade-in"></p>
-			</section>
-
-			<section id="panel-fanarts" class="panel-card pixel-frame">
-				<h3>Fanarts da comunidade</h3>
-				<div id="fanart-grid" class="fanart-grid"></div>
-			</section>
-
-			<section id="panel-perfil" class="panel-card pixel-frame">
-				<h3>Meu Perfil</h3>
-				<div id="profile-body" class="profile-body"></div>
-			</section>
-
-			<section id="panel-servidor" class="panel-card pixel-frame">
-				<h3>Servidor</h3>
-				<div id="server-info-body" class="server-info-body"></div>
-			</section>
-
-			<section id="panel-mods" class="panel-card pixel-frame">
-				<h3>Mods &amp; Arquivos</h3>
-				<div id="mods-body" class="mods-body"></div>
-			</section>
-
-			<section id="panel-clima" class="panel-card pixel-frame">
-				<h3>Clima &amp; Horário</h3>
-				<div id="clima-body" class="clima-body"></div>
-			</section>
-
-			<section id="panel-musica" class="panel-card pixel-frame">
-				<h3>Música</h3>
-				<div id="music-body" class="music-body"></div>
-			</section>
-
-			<section id="panel-creditos" class="panel-card pixel-frame">
-				<h3>Créditos</h3>
-				<div id="credits-body" class="credits-body"></div>
-			</section>
+		<div class="progress-track">
+			<div id="progress-bar" class="progress-fill"></div>
 		</div>
 
-		<footer class="footer">
-			<div class="progress-wrap">
-				<div class="progress-track">
-					<div id="progress-bar" class="progress-fill"></div>
-				</div>
-				<div class="footer-status">
-					<div class="progress-meta">
-						<span id="status-text">Conectando...</span>
-						<span id="progress-label"></span>
-					</div>
-					<div id="eta-text" class="eta-text"></div>
-				</div>
-			</div>
-		</footer>
+		<div class="info-box">
+			<span id="progress-label" class="info-box__left"></span>
+			<span id="eta-text" class="info-box__center"></span>
+			<span id="progress-pct" class="info-box__right">0%</span>
+		</div>
+	</footer>
 
-	</div>
-
-	<script src="js/config.js?v=1793853187"></script>
-	<script src="js/main.js?v=1793853187"></script>
+	<script src="js/config.js?v=1794542757"></script>
+	<script src="js/main.js?v=1794542757"></script>
 </body>
 </html>
