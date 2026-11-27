@@ -38,12 +38,12 @@ html, body {
 /* ================= fundo animado ================= */
 #bg-layers, .bg-dim, .particles {
 	position: absolute;
-	inset: 0;
+	top: 0; left: 0; right: 0; bottom: 0;
 }
 #bg-layers { overflow: hidden; }
 .bg-layer {
 	position: absolute;
-	inset: -4%;
+	top: -4%; left: -4%; right: -4%; bottom: -4%;
 	background-size: cover;
 	background-position: center;
 	opacity: 0;
@@ -105,7 +105,7 @@ html, body {
 }
 
 /* ================= palco 3D ================= */
-.stage { position: absolute; inset: 0; pointer-events: none; }
+.stage { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; }
 
 /* ---------- hub do mapa ---------- */
 .hub {
@@ -170,7 +170,7 @@ html, body {
 }
 .cube__face {
 	position: absolute;
-	inset: 0;
+	top: 0; left: 0; width: 9vh; height: 9vh;
 	border: 2px solid rgba(255, 255, 255, 0.55);
 	background-color: hsl(var(--hue), 70%, 48%);
 	background-image:
