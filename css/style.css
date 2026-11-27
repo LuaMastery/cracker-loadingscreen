@@ -316,7 +316,9 @@ html, body {
 .footer {
 	position: absolute;
 	left: var(--edge-x);
-	right: var(--edge-x);
+	/* deixa livre o canto inferior direito: o GMod desenha ali a própria caixa
+	   "Starting Lua... / Cancelar" por cima da página (~22% da largura) */
+	right: 24vw;
 	bottom: 2.6vh;
 }
 
