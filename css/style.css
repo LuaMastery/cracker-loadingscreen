@@ -1,11 +1,14 @@
 @import url("https://fonts.googleapis.com/css2?family=VT323&display=swap");
 
 /*
- * Tela de carregamento da Cracker Games BR — versão minimalista.
- * Fundo roxo em tela cheia, logo no canto superior esquerdo e, embaixo,
- * o texto de status, a barra de progresso e uma caixa escura de detalhes.
- * Só usa transform/opacity/background-position em animações (o CEF do GMod
- * não renderiza filter/blend-mode de forma confiável).
+ * Tela de carregamento da Cracker Games BR.
+ * Visual "tudo em 3D": painéis inclinados com espessura (extrusão), hub do
+ * mapa com cubo girando e anéis em órbita, fundo animado (deriva lenta +
+ * raios girando + partículas subindo).
+ *
+ * Só usa transform/opacity/background-position em animações — o CEF do GMod
+ * não renderiza filter/mix-blend-mode de forma confiável. Transforms 3D
+ * (perspective/rotateX/rotateY/translateZ) funcionam.
  */
 
 :root {
@@ -13,8 +16,12 @@
 	--lilac-bright: #f0d4ff;
 	--violet: #a020f0;
 	--box: #1a0630;
+	--glass: rgba(26, 6, 48, 0.78);
+	--edge: #7a2fc9;
+	--edge-dark: #3b1170;
 	--text: #ffffff;
 	--edge-x: 4.3vw;
+	--hue: 280;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -28,25 +35,60 @@ html, body {
 	font-family: "VT323", "Courier New", monospace;
 }
 
-/* ---------- fundo ---------- */
-#bg-layers, .bg-dim {
+/* ================= fundo animado ================= */
+#bg-layers, .bg-dim, .particles {
 	position: absolute;
 	inset: 0;
 }
+#bg-layers { overflow: hidden; }
 .bg-layer {
 	position: absolute;
-	inset: 0;
+	inset: -4%;
 	background-size: cover;
 	background-position: center;
 	opacity: 0;
 	transition: opacity 1.2s ease;
+	animation: bg-drift 26s ease-in-out infinite alternate;
 }
 .bg-layer.active { opacity: 1; }
+@keyframes bg-drift {
+	0%   { transform: scale(1.0) translate(0, 0); }
+	100% { transform: scale(1.07) translate(-1.6%, 1.2%); }
+}
+
+/* raios de luz girando bem devagar sobre o fundo */
+.bg-rays {
+	position: absolute;
+	left: 50%; top: 50%;
+	width: 170vmax; height: 170vmax;
+	margin: -85vmax 0 0 -85vmax;
+	background: repeating-conic-gradient(rgba(255, 255, 255, 0.07) 0deg 5deg, rgba(255, 255, 255, 0) 5deg 12deg);
+	animation: spin 120s linear infinite;
+	pointer-events: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 
 /* escurece o fundo pra texto/barra ficarem legíveis, sem filter */
-.bg-dim { background: rgba(14, 2, 32, 0.5); }
+.bg-dim { background: rgba(14, 2, 32, 0.48); }
 
-/* ---------- logo ---------- */
+/* partículas subindo (criadas pelo JS) */
+.particles { overflow: hidden; pointer-events: none; }
+.particles .p {
+	position: absolute;
+	bottom: -4vh;
+	background: var(--lilac-bright);
+	box-shadow: 0 0 8px var(--violet);
+	opacity: 0;
+	animation: rise linear infinite;
+}
+@keyframes rise {
+	0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+	10%  { opacity: 0.9; }
+	90%  { opacity: 0.7; }
+	100% { transform: translate3d(var(--dx, 3vw), -112vh, 0) rotate(300deg); opacity: 0; }
+}
+
+/* ================= logo ================= */
 .brand-logo {
 	position: absolute;
 	top: 0.5vw;
@@ -62,7 +104,215 @@ html, body {
 	50%      { transform: translateY(-0.6vh) scale(1.02); }
 }
 
-/* ---------- rodapé: status + barra + caixa ---------- */
+/* ================= palco 3D ================= */
+.stage { position: absolute; inset: 0; pointer-events: none; }
+
+/* ---------- hub do mapa ---------- */
+.hub {
+	position: absolute;
+	left: 27.5vw;
+	top: 3vh;
+	width: 20.5vw;
+	height: 36vh;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	transform: perspective(1400px) rotateY(-9deg) rotateX(3deg);
+	transform-origin: left center;
+	animation: hub-float 6s ease-in-out infinite;
+}
+@keyframes hub-float {
+	0%, 100% { transform: perspective(1400px) rotateY(-9deg) rotateX(3deg) translateY(0); }
+	50%      { transform: perspective(1400px) rotateY(-5deg) rotateX(3deg) translateY(-0.8vh); }
+}
+
+.hub__scene {
+	position: relative;
+	width: 100%;
+	height: 21vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	perspective: 800px;
+}
+
+/* anéis em órbita */
+.hub__ring {
+	position: absolute;
+	left: 50%; top: 50%;
+	border-radius: 50%;
+	border: 0.35vh solid var(--lilac);
+	box-shadow: 0 0 12px var(--violet), inset 0 0 12px var(--violet);
+}
+.hub__ring--a {
+	width: 19vh; height: 19vh; margin: -9.5vh 0 0 -9.5vh;
+	border-style: dashed;
+	animation: ring-a 9s linear infinite;
+}
+.hub__ring--b {
+	width: 26vh; height: 26vh; margin: -13vh 0 0 -13vh;
+	opacity: 0.8;
+	animation: ring-b 14s linear infinite;
+}
+@keyframes ring-a { from { transform: rotateX(72deg) rotateZ(0deg); }   to { transform: rotateX(72deg) rotateZ(360deg); } }
+@keyframes ring-b { from { transform: rotateX(72deg) rotateY(18deg) rotateZ(360deg); } to { transform: rotateX(72deg) rotateY(18deg) rotateZ(0deg); } }
+
+/* cubo girando (a cor muda conforme o mapa, via --hue) */
+.cube {
+	position: relative;
+	width: 9vh; height: 9vh;
+	transform-style: preserve-3d;
+	animation: cube-spin 12s linear infinite;
+}
+@keyframes cube-spin {
+	from { transform: rotateX(-24deg) rotateY(0deg); }
+	to   { transform: rotateX(-24deg) rotateY(360deg); }
+}
+.cube__face {
+	position: absolute;
+	inset: 0;
+	border: 2px solid rgba(255, 255, 255, 0.55);
+	background-color: hsl(var(--hue), 70%, 48%);
+	background-image:
+		linear-gradient(rgba(255, 255, 255, 0.28) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(255, 255, 255, 0.28) 1px, transparent 1px);
+	background-size: 25% 25%;
+	box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.45);
+}
+.cube__face--front  { transform: translateZ(4.5vh); }
+.cube__face--back   { transform: rotateY(180deg) translateZ(4.5vh); background-color: hsl(var(--hue), 70%, 36%); }
+.cube__face--left   { transform: rotateY(-90deg) translateZ(4.5vh); background-color: hsl(var(--hue), 70%, 40%); }
+.cube__face--right  { transform: rotateY(90deg) translateZ(4.5vh);  background-color: hsl(var(--hue), 70%, 40%); }
+.cube__face--top    { transform: rotateX(90deg) translateZ(4.5vh);  background-color: hsl(var(--hue), 75%, 62%); }
+.cube__face--bottom { transform: rotateX(-90deg) translateZ(4.5vh); background-color: hsl(var(--hue), 70%, 28%); }
+
+.hub__info {
+	width: 100%;
+	margin-top: 1vh;
+	padding: 1.2vh 1vw;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.3vh;
+	text-align: center;
+	background: var(--glass);
+	border: 2px solid var(--edge);
+	border-radius: 10px;
+	box-shadow:
+		1px 1px 0 var(--edge), 2px 2px 0 var(--edge), 3px 3px 0 var(--edge-dark),
+		4px 4px 0 var(--edge-dark), 5px 5px 0 var(--edge-dark), 0 1.4vh 2.6vh rgba(0, 0, 0, 0.55);
+}
+.hub__label { font-size: clamp(14px, 2vh, 24px); color: var(--lilac); letter-spacing: 2px; text-transform: uppercase; }
+.hub__map {
+	font-size: clamp(22px, 3.6vh, 46px);
+	line-height: 1;
+	color: #fff;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	text-shadow: 0 0 10px var(--violet);
+}
+.hub__meta { font-size: clamp(14px, 2vh, 24px); color: var(--lilac-bright); }
+
+/* ---------- fileira de painéis ---------- */
+.row {
+	position: absolute;
+	left: 3vw;
+	top: 44vh;
+	width: 45vw;
+	height: 38vh;
+	display: grid;
+	grid-template-columns: 1.3fr 1fr 1fr;
+	gap: 1.5vw;
+}
+
+.panel {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	padding: 1.3vh 0.9vw 1.1vh;
+	background: var(--glass);
+	border: 2px solid var(--edge);
+	border-radius: 10px;
+	/* espessura: camadas deslocadas formam a "lateral" do painel */
+	box-shadow:
+		1px 1px 0 var(--edge), 2px 2px 0 var(--edge), 3px 3px 0 var(--edge-dark),
+		4px 4px 0 var(--edge-dark), 5px 5px 0 var(--edge-dark), 6px 6px 0 var(--edge-dark),
+		0 1.6vh 3vh rgba(0, 0, 0, 0.55);
+	transform: perspective(1400px) rotateY(9deg) rotateX(2deg);
+	transform-origin: left center;
+	animation: panel-float 6s ease-in-out infinite;
+}
+.panel--online { animation-delay: -2s; }
+.panel--staff  { animation-delay: -4s; }
+@keyframes panel-float {
+	0%, 100% { transform: perspective(1400px) rotateY(9deg)  rotateX(2deg) translateY(0); }
+	50%      { transform: perspective(1400px) rotateY(12deg) rotateX(2deg) translateY(-0.7vh); }
+}
+
+.panel h3 {
+	font-weight: normal;
+	font-size: clamp(18px, 2.8vh, 34px);
+	color: var(--lilac);
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	margin-bottom: 0.8vh;
+	padding-bottom: 0.5vh;
+	border-bottom: 2px solid rgba(217, 166, 255, 0.35);
+}
+.panel .count { color: #fff; opacity: 0.85; }
+
+/* curiosidades */
+.fact {
+	flex: 1;
+	font-size: clamp(17px, 2.5vh, 30px);
+	line-height: 1.15;
+	color: #fff;
+	overflow: hidden;
+	animation: fact-in 0.6s ease both;
+}
+@keyframes fact-in {
+	from { opacity: 0; transform: translateX(14px); }
+	to   { opacity: 1; transform: translateX(0); }
+}
+.fact-dots { display: flex; gap: 6px; padding-top: 0.6vh; }
+.fact-dots i {
+	width: 8px; height: 8px; border-radius: 2px;
+	background: rgba(217, 166, 255, 0.3);
+}
+.fact-dots i.on { background: var(--lilac-bright); box-shadow: 0 0 6px var(--violet); }
+
+/* listas de pessoas (rolam sozinhas se não couberem) */
+.scroll-box { flex: 1; min-height: 0; overflow: hidden; }
+.people { list-style: none; }
+.people li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding-bottom: 0.7vh;
+	font-size: clamp(16px, 2.3vh, 28px);
+	white-space: nowrap;
+}
+.people li .nm { overflow: hidden; text-overflow: ellipsis; }
+.people li.empty { color: rgba(240, 212, 255, 0.6); white-space: normal; }
+.people .tag {
+	flex: none;
+	padding: 0 6px;
+	border-radius: 4px;
+	font-size: 0.8em;
+	color: #1a0630;
+}
+.tag--s { background: #ff7ad9; }
+.tag--a { background: #ffb347; }
+.tag--m { background: #7ee0ff; }
+.people.is-scrolling { animation: list-scroll var(--dur, 10s) linear infinite; }
+@keyframes list-scroll {
+	from { transform: translateY(0); }
+	to   { transform: translateY(-50%); }
+}
+
+/* ================= rodapé: status + barra + caixa ================= */
 .footer {
 	position: absolute;
 	left: var(--edge-x);

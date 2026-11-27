@@ -62,11 +62,160 @@
 	function stopMusic() { if (audio) audio.pause(); }
 
 	/* ---------- callbacks chamados pelo GMod ---------- */
-	window.GameDetails = function (servername, serverurl, mapname) {
+	window.GameDetails = function (servername, serverurl, mapname, maxplayers, steamid, gamemode) {
 		var name = servername || CFG.fallbackServerName || "Cracker Games BR";
 		document.title = name + " - Carregando";
+		state.maxPlayers = maxplayers || state.maxPlayers;
+		state.gamemode = gamemode || state.gamemode;
 		if (mapname) state.mapName = mapname;
+		renderHub();
+		renderOnlineCount();
 	};
+
+	/* ---------- hub do mapa ---------- */
+	var MAP_PREFIX = { gm: "Sandbox", rp: "Roleplay", ttt: "TTT", zs: "Zombie Survival", dr: "Death Run", ph: "Prop Hunt", cs: "Counter-Strike", de: "Counter-Strike", mu: "Murder", jb: "Jailbreak" };
+
+	function renderHub() {
+		var map = state.mapName || "";
+		if (!$("map-name")) return; // GameDetails chegou antes da página montar; o boot chama de novo
+		$("map-name").textContent = map || "...";
+		if (!map) return;
+		// cor do cubo: sempre a mesma para o mesmo mapa (hash do nome)
+		var h = 0;
+		for (var i = 0; i < map.length; i++) h = (h * 31 + map.charCodeAt(i)) % 360;
+		$("map-cube").style.setProperty("--hue", String(h));
+		document.documentElement.style.setProperty("--hue", String(h));
+
+		var parts = [];
+		var kind = MAP_PREFIX[map.split("_")[0].toLowerCase()];
+		if (kind) parts.push(kind);
+		if (state.gamemode && (!kind || state.gamemode.toLowerCase() !== kind.toLowerCase())) parts.push(state.gamemode);
+		if (state.maxPlayers) parts.push(state.maxPlayers + " vagas");
+		$("map-meta").textContent = parts.join(" • ");
+	}
+
+	/* ---------- jogadores online + equipe ---------- */
+	// O servidor (cracker_loading_roster.lua) anexa na URL: &j=<hex>-<hex> (jogadores)
+	// e &e=<hex>.<c>-... (equipe; c = s/a/m). Sem esses parâmetros, mostra aviso.
+	var RANK_NAMES = { s: "Super Admin", a: "Admin", m: "Moderador" };
+
+	function unhex(hex) {
+		try {
+			return decodeURIComponent(hex.replace(/(..)/g, "%$1"));
+		} catch (e) {
+			return "?";
+		}
+	}
+	function parseList(str) {
+		return str ? str.split("-").filter(Boolean) : [];
+	}
+	function getParam(name) {
+		var m = new RegExp("[?&]" + name + "=([^&]*)").exec(window.location.search);
+		return m ? m[1] : null;
+	}
+
+	function setupPeople(demo) {
+		var jRaw = demo ? demo.j : getParam("j");
+		var eRaw = demo ? demo.e : getParam("e");
+		state.hasRoster = jRaw !== null || eRaw !== null;
+		state.players = parseList(jRaw).map(unhex);
+		state.staff = parseList(eRaw).map(function (item) {
+			var parts = item.split(".");
+			return { name: unhex(parts[0]), code: parts[1] || "m" };
+		});
+		var order = { s: 0, a: 1, m: 2 };
+		state.staff.sort(function (a, b) { return (a.code in order ? order[a.code] : 9) - (b.code in order ? order[b.code] : 9); });
+
+		renderOnlineCount();
+		fillList($("online-list"), state.players.map(function (n) { return { name: n }; }),
+			state.hasRoster ? "Ninguém além de você por enquanto." : "Lista indisponível agora.");
+		fillList($("staff-list"), state.staff,
+			state.hasRoster ? "Nenhum da equipe online." : "Lista indisponível agora.");
+		$("staff-count").textContent = state.hasRoster ? "(" + state.staff.length + ")" : "";
+	}
+
+	function renderOnlineCount() {
+		if (!$("online-count")) return;
+		if (!state.hasRoster) { $("online-count").textContent = ""; return; }
+		var total = (state.players ? state.players.length : 0) + (state.staff ? state.staff.length : 0);
+		$("online-count").textContent = "(" + total + (state.maxPlayers ? "/" + state.maxPlayers : "") + ")";
+	}
+
+	// Preenche a lista e, se não couber, duplica os itens e liga a rolagem automática
+	// (o mouse não funciona na tela de carregamento).
+	function fillList(ul, items, emptyMsg) {
+		ul.innerHTML = "";
+		ul.classList.remove("is-scrolling");
+		ul.style.removeProperty("--dur");
+		function build() {
+			items.forEach(function (it) {
+				var li = document.createElement("li");
+				var nm = document.createElement("span");
+				nm.className = "nm";
+				nm.textContent = it.name;
+				li.appendChild(nm);
+				if (it.code) {
+					var tag = document.createElement("span");
+					tag.className = "tag tag--" + it.code;
+					tag.textContent = RANK_NAMES[it.code] || "Equipe";
+					li.appendChild(tag);
+				}
+				ul.appendChild(li);
+			});
+		}
+		if (!items.length) {
+			var li = document.createElement("li");
+			li.className = "empty";
+			li.textContent = emptyMsg;
+			ul.appendChild(li);
+			return;
+		}
+		build();
+		requestAnimationFrame(function () {
+			var box = ul.parentNode;
+			if (ul.scrollHeight <= box.clientHeight + 2) return;
+			build(); // 2ª cópia pra rolagem sem emenda
+			ul.style.setProperty("--dur", Math.max(8, items.length * 2) + "s");
+			ul.classList.add("is-scrolling");
+		});
+	}
+
+	/* ---------- curiosidades ---------- */
+	function setupFacts() {
+		var facts = CFG.curiosities || [];
+		var textEl = $("fact-text");
+		var dots = $("fact-dots");
+		if (!facts.length) { textEl.textContent = ""; return; }
+		var i = Math.floor(Math.random() * facts.length);
+		dots.innerHTML = facts.map(function () { return "<i></i>"; }).join("");
+		function show() {
+			textEl.textContent = facts[i];
+			textEl.style.animation = "none";
+			void textEl.offsetWidth; // reinicia a animação de entrada
+			textEl.style.animation = "";
+			for (var d = 0; d < dots.children.length; d++) dots.children[d].className = d === i ? "on" : "";
+			i = (i + 1) % facts.length;
+		}
+		show();
+		setInterval(show, CFG.curiosityIntervalMs || 9000);
+	}
+
+	/* ---------- partículas subindo ---------- */
+	function setupParticles() {
+		var holder = $("particles");
+		for (var n = 0; n < 26; n++) {
+			var p = document.createElement("i");
+			p.className = "p";
+			var size = 4 + Math.random() * 8;
+			p.style.width = size + "px";
+			p.style.height = size + "px";
+			p.style.left = Math.random() * 100 + "%";
+			p.style.animationDuration = 9 + Math.random() * 12 + "s";
+			p.style.animationDelay = -Math.random() * 20 + "s";
+			p.style.setProperty("--dx", (Math.random() * 8 - 4) + "vw");
+			holder.appendChild(p);
+		}
+	}
 
 	window.SetStatusChanged = function (status) {
 		el.status.textContent = status || "";
@@ -145,9 +294,29 @@
 
 		setupBackgrounds();
 		setupMusic();
+		setupFacts();
+		setupParticles();
+
+		var inBrowser = !window.chrome || !window.chrome.webview;
+		var demoRoster = null;
+		// Fora do GMod, sem parâmetros na URL, mostra uma lista de exemplo pro design.
+		if (inBrowser && getParam("j") === null && getParam("e") === null) {
+			// igual ao Lua: bytes UTF-8 em hexadecimal
+			var hx = function (s) {
+				return encodeURIComponent(s).replace(/%([0-9A-F]{2})|(.)/gi, function (m, h, c) {
+					return h ? h.toLowerCase() : c.charCodeAt(0).toString(16);
+				});
+			};
+			demoRoster = {
+				e: [hx("Muguet") + ".s", hx("Arthur") + ".a", hx("Nico") + ".m"].join("-"),
+				j: ["Biscoito", "Zé_do_Physgun", "Lari", "Xandão", "Pedrinho", "Kaká", "Mari", "Dudu"].map(hx).join("-"),
+			};
+		}
+		setupPeople(demoRoster);
+		renderHub();
 
 		// Fora do GMod (navegador comum) simula um download pra visualizar o design.
-		if (!window.chrome || !window.chrome.webview) {
+		if (inBrowser) {
 			var files = [
 				"Random_mod", "maps/gm_construct.bsp", "materials/props/metal_wall01.vtf",
 				"models/player/group01.mdl", "sound/ambient/wind_loop1.wav",
@@ -164,7 +333,7 @@
 					window.SetStatusChanged("Entrando no servidor...");
 				}
 			}, 400);
-			window.GameDetails("Cracker Games BR | Sandbox #1", "", "gm_construct");
+			window.GameDetails("Cracker Games BR | Sandbox #1", "", "gm_construct", 32, "", "sandbox");
 		}
 	});
 })();

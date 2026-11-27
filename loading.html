@@ -3,14 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <title>Cracker Games BR - Carregando</title>
-<link rel="stylesheet" href="css/style.css?v=1794542757">
+<link rel="stylesheet" href="css/style.css?v=1795817033">
 </head>
 <body>
 
 	<div id="bg-layers"></div>
+	<div class="bg-rays"></div>
 	<div class="bg-dim"></div>
+	<div id="particles" class="particles"></div>
 
 	<img id="brand-logo" class="brand-logo" src="" alt="Cracker Games BR" hidden>
+
+	<main class="stage">
+
+		<!-- HUB DO MAPA: mostra o mapa exato em que o jogador está entrando -->
+		<section class="hub">
+			<div class="hub__ring hub__ring--a"></div>
+			<div class="hub__ring hub__ring--b"></div>
+			<div class="hub__scene">
+				<div class="cube" id="map-cube">
+					<div class="cube__face cube__face--top"></div>
+					<div class="cube__face cube__face--bottom"></div>
+					<div class="cube__face cube__face--front"></div>
+					<div class="cube__face cube__face--back"></div>
+					<div class="cube__face cube__face--left"></div>
+					<div class="cube__face cube__face--right"></div>
+				</div>
+			</div>
+			<div class="hub__info">
+				<span class="hub__label">Entrando no mapa</span>
+				<strong id="map-name" class="hub__map">...</strong>
+				<span id="map-meta" class="hub__meta"></span>
+			</div>
+		</section>
+
+		<div class="row">
+			<section class="panel panel--facts">
+				<h3>Curiosidades</h3>
+				<p id="fact-text" class="fact"></p>
+				<div id="fact-dots" class="fact-dots"></div>
+			</section>
+
+			<section class="panel panel--online">
+				<h3>No servidor <span id="online-count" class="count"></span></h3>
+				<div class="scroll-box"><ul id="online-list" class="people"></ul></div>
+			</section>
+
+			<section class="panel panel--staff">
+				<h3>Equipe <span id="staff-count" class="count"></span></h3>
+				<div class="scroll-box"><ul id="staff-list" class="people"></ul></div>
+			</section>
+		</div>
+
+	</main>
 
 	<footer class="footer">
 		<div id="status-text" class="status-text">Conectando...</div>
@@ -26,7 +71,7 @@
 		</div>
 	</footer>
 
-	<script src="js/config.js?v=1794542757"></script>
-	<script src="js/main.js?v=1794542757"></script>
+	<script src="js/config.js?v=1795817033"></script>
+	<script src="js/main.js?v=1795817033"></script>
 </body>
 </html>

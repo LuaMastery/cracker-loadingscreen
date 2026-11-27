@@ -53,11 +53,16 @@ window.CRACKER_CONFIG = {
 	// Curiosidades / fatos sobre o servidor exibidos no quadro "Você sabia?".
 	// Troque pelos fatos reais do Cracker Games BR.
 	curiosities: [
-		"Sabia que você pode soltar props com o Physgun e travá-los no ar com a tecla certa? Isso evita bagunça sem precisar de admin!",
-		"O comando !motd (ou o menu de regras) sempre traz as regras atualizadas do servidor. Dá uma lida de vez em quando.",
-		"Fanarts feitas pela comunidade aparecem no quadro ao lado. Manda a sua no Discord da comunidade pra ela entrar na próxima atualização!",
-		"O Cracker Games BR já teve dezenas de mapas diferentes rotacionando. Qual foi o seu favorito até agora?",
-		"Respeite o trabalho dos outros jogadores: destruir base de graça é motivo de punição.",
+		"A arte desta tela, o logo e os personagens são do Muguetos, artista da Cracker Games BR.",
+		"No servidor você pode ter um pet de verdade: gato ou cachorro com esqueleto 3D que anda atrás de você.",
+		"Dá pra vestir acessórios no seu personagem e ajustar a posição de cada um no menu do modelo.",
+		"No menu Q as armas da Half-Life 2 são grátis. O resto pode ter preço, definido pelo dono do servidor.",
+		"Nos eventos, como Halloween e Invasão Zumbi, o servidor muda de visual e aparecem inimigos novos.",
+		"O Biscoitinho, mascote do servidor, ensina tudo na prática — é só seguir o guia no começo.",
+		"Existe uma internet dentro do jogo: dá pra criar e visitar sites feitos pelos próprios jogadores.",
+		"A música dos menus muda de painel pra painel e continua de onde parou quando você volta.",
+		"O servidor tem segredos escondidos pelo mapa. Quem explora com calma acaba achando algum.",
+		"Respeite o trabalho dos outros jogadores: destruir base dos outros sem motivo gera punição.",
 	],
 
 	// Textos de exemplo pro quadro de Fanarts (título/autor). A imagem de
