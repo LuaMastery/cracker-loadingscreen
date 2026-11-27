@@ -77,10 +77,9 @@ window.CRACKER_CONFIG = {
 
 	// Música tocando de fundo na tela de carregamento. Toca sozinha (sem
 	// precisar de clique, já que o mouse não funciona aqui), em loop
-	// permanente — por decisão do Rhuan, de agora em diante fica só essa
-	// UMA música fixa na tela de carregamento (nada de trocar/embaralhar
-	// entre várias). Se um dia quiser voltar a ter mais de uma, é só
-	// adicionar de volta na lista "tracks" abaixo — o sistema de
+	// permanente. Por decisão do Rhuan, são DUAS músicas (To Damn All... e
+	// Eventide), tocando uma depois da outra, em ordem. Dá pra
+	// adicionar mais na lista "tracks" abaixo — o sistema de
 	// shuffle/troca automática continua funcionando, só está com 1 música
 	// só por enquanto.
 	// volume vai de 0 (mudo) a 1 (máximo) — 0.15 é baixinho de propósito,
@@ -103,6 +102,11 @@ window.CRACKER_CONFIG = {
 				// completa depois.
 				file: "audio/track-01-to-damn-all.mp3",
 				title: "To Damn All of the Things I Cannot Do",
+				artist: "Zephaniah",
+			},
+			{
+				file: "audio/track-02-eventide.mp3",
+				title: "Eventide",
 				artist: "Zephaniah",
 			},
 		],
