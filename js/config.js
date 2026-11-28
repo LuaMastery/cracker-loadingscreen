@@ -89,7 +89,7 @@ window.CRACKER_CONFIG = {
 
 		// Só faz sentido embaralhar com mais de uma música na lista — com
 		// uma só, isso não muda nada (fica sempre a mesma, em loop).
-		shuffle: false,
+		shuffle: true, // sorteia qual música toca (a primeira e as seguintes)
 
 		// Não existe mais nenhum timer que abaixa/corta a música perto do fim
 		// do carregamento. Ela só para quando o GMod fecha essa tela de

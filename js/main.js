@@ -52,9 +52,17 @@
 			audio.src = tracks[index].file;
 			audio.play().catch(function () {});
 		}
-		audio.addEventListener("ended", function () { play(index + 1); });
-		audio.addEventListener("error", function () { play(index + 1); });
-		play(0);
+		var shuffle = music.shuffle !== false && tracks.length > 1;
+		function next() {
+			if (!shuffle) return play(index + 1);
+			var n;
+			do { n = Math.floor(Math.random() * tracks.length); } while (n === index);
+			play(n);
+		}
+		audio.addEventListener("ended", next);
+		audio.addEventListener("error", next);
+		// aleatório: a faixa que abre a tela também é sorteada
+		play(shuffle ? Math.floor(Math.random() * tracks.length) : 0);
 		// para a música só quando o GMod fecha esta tela
 		window.addEventListener("pagehide", stopMusic);
 		window.addEventListener("unload", stopMusic);
