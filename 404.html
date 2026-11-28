@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Cracker Games BR - Carregando</title>
+<script>
+	// Qualquer endereço errado/antigo do site cai aqui (GitHub Pages usa o 404.html)
+	// e é levado pra tela de carregamento de verdade, mantendo os parâmetros.
+	(function () {
+		var base = window.location.pathname.replace(/[^\/]*$/, "");
+		if (/\/loading\.html$/.test(window.location.pathname)) return; // evita laço
+		var repo = window.location.pathname.split("/")[1]; // /cracker-loadingscreen/...
+		window.location.replace("/" + repo + "/loading.html" + window.location.search);
+	})();
+</script>
+</head>
+<body style="background:#1a0630;color:#fff;font-family:sans-serif">
+	<p>Carregando... <a href="/cracker-loadingscreen/loading.html" style="color:#d9a6ff">clique aqui</a> se nada acontecer.</p>
+</body>
+</html>
