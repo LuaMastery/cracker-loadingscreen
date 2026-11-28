@@ -138,6 +138,9 @@
 		if (!$("online-count")) return;
 		if (!state.hasRoster) { $("online-count").textContent = ""; return; }
 		var total = (state.players ? state.players.length : 0) + (state.staff ? state.staff.length : 0);
+		// o servidor manda o total real (&n=) mesmo quando a lista de nomes foi cortada por tamanho
+		var n = parseInt(getParam("n"), 10);
+		if (n > total) total = n;
 		$("online-count").textContent = "(" + total + (state.maxPlayers ? "/" + state.maxPlayers : "") + ")";
 	}
 
@@ -297,9 +300,10 @@
 		setupFacts();
 		setupParticles();
 
-		var inBrowser = !window.chrome || !window.chrome.webview;
+		// Modo demonstração (nomes e downloads de exemplo) SÓ em localhost ou com
+		// ?demo=1 na URL. Dentro do GMod nunca: lá só aparecem dados reais.
+		var inBrowser = /^(localhost|127\.0\.0\.1|\[::1\])?$/.test(window.location.hostname) || getParam("demo") === "1";
 		var demoRoster = null;
-		// Fora do GMod, sem parâmetros na URL, mostra uma lista de exemplo pro design.
 		if (inBrowser && getParam("j") === null && getParam("e") === null) {
 			// igual ao Lua: bytes UTF-8 em hexadecimal
 			var hx = function (s) {
